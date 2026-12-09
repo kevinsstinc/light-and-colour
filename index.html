@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>playing with light</title>
+<style>
+    body { background:#fdfcf7; color:#222; max-width:650px; margin:40px auto; padding:15px; font:19px/1.6 Georgia,serif; }
+    h1,h2,h3 { line-height:1.25; }
+    hr { border:0; border-top:1px solid #ccc; margin:45px 0; }
+    button,select,input { font:inherit; }
+    button,select { padding:5px 10px; margin:3px; cursor:pointer; }
+    input[type=range] { width:min(220px,65%); accent-color:#867344; vertical-align:middle; }
+    canvas { display:block; width:100%; height:auto; margin:18px auto; border:1px solid #aaa; box-sizing:border-box; }
+    .middle { text-align:center; }
+    .small { font-size:15px; color:#666; }
+    .answer { min-height:1.6em; color:#765017; }
+    .controls label { display:block; margin:6px 0; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid #946b22; outline-offset:3px; }
+    @media(max-width:480px) { body { margin:18px auto; font-size:17px; } button,select { font-size:16px; } }
+</style>
+</head>
+<body>
+<h1>playing with light</h1>
+<p><i>a few things you can do with a beam of light</i></p>
+<p>Look at something near you. Its colour depends on both the light falling on it and what it does with that light. Even something as ordinary as a white piece of paper can look completely different under a different lamp.</p>
+<p>Let's play with some light before worrying about the maths.</p>
+<hr>
+<h2>1. bouncing off a mirror</h2>
+<p>A mirror doesn't send light in a random direction. It bounces it away at the same angle it came in at, measured from a line perpendicular to the mirror. That line is called the normal.</p>
+<p>Move the light around. The dashed line is the normal.</p>
+<canvas id="mirror" width="600" height="300" role="img" aria-label="Interactive ray reflecting off a horizontal mirror"></canvas>
+<div class="middle controls">
+<label>angle of incidence: <input id="ma" type="range" min="0" max="80" value="35" oninput="drawMirror()"> <span id="mv">35</span>°</label>
+<p>angle of reflection: <b id="mr">35°</b></p>
+</div>
+<h3>try it</h3>
+<p>If a ray makes an angle of 20° with the mirror itself, what angle does it make with the normal?</p>
+<div class="middle"><button onclick="reply('manswer',false,'20° is the angle from the surface, not the normal.')">20°</button><button onclick="reply('manswer',true,'The normal is perpendicular to the mirror, so 90 − 20 = 70°.')">70°</button><button onclick="reply('manswer',false,'The two angles must add up to 90°.')">90°</button><p class="answer" id="manswer" aria-live="polite"></p></div>
+<hr>
+<h2>2. bending light</h2>
+<p>Put a pencil into a glass of water and it seems to bend. The pencil hasn't changed shape. Light changes direction when it travels between materials where its speed is different.</p>
+<p>When light enters water or glass from air at an angle, it bends towards the normal. When it leaves for air, it bends away.</p>
+<canvas id="water" width="600" height="300" role="img" aria-label="Light ray refracting at the boundary between two materials"></canvas>
+<div class="middle controls">
+<label>angle of incidence: <input id="wa" type="range" min="0" max="85" value="45" oninput="drawWater()"> <span id="wv">45</span>°</label>
+<label>first material: <select id="from" onchange="drawWater()"><option value="1">air</option><option value="1.33">water</option><option value="1.5">glass</option></select></label>
+<label>second material: <select id="to" onchange="drawWater()"><option value="1.33">water</option><option value="1.5">glass</option><option value="1">air</option></select></label>
+<p id="wr" aria-live="polite"></p>
+</div>
+<p>Try air to water, then air to glass at the same angle. Which one bends more? Now make the angle zero. Does it bend at all?</p>
+<h3>can you trap the light?</h3>
+<p>Choose glass as the first material and air as the second. Slowly increase the angle. At some point the refracted ray disappears and the light reflects back inside the glass. This is total internal reflection, the same idea behind optical fibres.</p>
+<p>Can you find the smallest whole-number angle at which this happens for glass to air?</p>
+<div class="middle"><button onclick="reply('wanswer',false,'Try increasing the angle a little more.')">35°</button><button onclick="reply('wanswer',true,'For n = 1.5, the critical angle is about 41.8°, so 42° is the first whole-number angle above it.')">42°</button><button onclick="reply('wanswer',false,'It happens before 60°. Try moving the slider down.')">60°</button><p id="wanswer" class="answer" aria-live="polite"></p></div>
+<hr>
+<h2>3. a tiny rainbow</h2>
+<p>White light is a mixture of many wavelengths. Glass slows different wavelengths by slightly different amounts, so they bend by different amounts. A prism can separate them into a spectrum.</p>
+<p>Rotate the prism and follow the rays. These coloured lines stand in for a continuous spectrum; a real rainbow has no sharp divisions between colours.</p>
+<canvas id="prism" width="600" height="300" role="img" aria-label="A white beam entering a glass prism and separating into coloured rays"></canvas>
+<div class="middle controls"><label>rotate the prism: <input id="pa" type="range" min="-10" max="10" value="0" oninput="drawPrism()"> <span id="pv">0</span>°</label><button onclick="document.getElementById('pa').value=0;drawPrism()">reset</button></div>
+<p>In this model, violet light has a slightly higher refractive index than red. Which one is bent more by the prism?</p>
+<div class="middle"><button onclick="reply('panswer',false,'Red has the lower refractive index in this model.')">red</button><button onclick="reply('panswer',true,'Violet bends more because its refractive index is higher.')">violet</button><p id="panswer" class="answer" aria-live="polite"></p></div>
+<p class="small">the ray paths are calculated using refraction at the triangle's surfaces. the index spread is exaggerated slightly to make the colours easier to see. at some rotations a ray can reflect inside the prism instead of leaving through the right face. brightness and reflections at the surfaces are simplified.</p>
+<hr>
+<h2>4. mixing light, not paint</h2>
+<p>If you mix red and green paint you probably won't get a bright yellow. But if you shine red and green light on the same spot, you can.</p>
+<p>Switch on three coloured lamps. The overlapping regions add their light together.</p>
+<canvas id="mix" width="600" height="330" role="img" aria-label="Overlapping red, green and blue circles of light"></canvas>
+<div class="middle controls">
+<label>red <input id="red" type="range" min="0" max="255" value="255" oninput="drawMix()"> <span id="rv">255</span></label>
+<label>green <input id="green" type="range" min="0" max="255" value="0" oninput="drawMix()"> <span id="gv">0</span></label>
+<label>blue <input id="blue" type="range" min="0" max="255" value="255" oninput="drawMix()"> <span id="bv">255</span></label>
+<button onclick="setMix(0,0,0)">off</button><button onclick="setMix(255,255,255)">all on</button>
+<p>the middle colour: <b id="rgbcode"></b></p>
+</div>
+<p>Red and green together make yellow. Red and blue make magenta. Green and blue make cyan. If all three lamps shine equally at full strength, the middle is white on our display.</p>
+<h3>match the colour</h3>
+<p>Use the sliders above to match this target as closely as possible. You can use the numbers in the feedback to see how close you are.</p>
+<div class="middle"><span id="sample" style="display:inline-block;width:95px;height:65px;border:1px solid #888;background:rgb(255,255,0)" role="img" aria-label="yellow target colour"></span><p id="sampleName">yellow</p><button onclick="checkMix()">check</button><button onclick="nextMix()">next colour</button><p id="mixanswer" class="answer" aria-live="polite"></p></div>
+<hr>
+<h2>5. why an apple looks red</h2>
+<p>An ordinary red object reflects more red light than green or blue. Under a white lamp, the red part of the incoming light reaches your eyes, so it looks red.</p>
+<p>What if the lamp only produces blue light? There is almost no red light for the object to reflect.</p>
+<canvas id="apple" width="600" height="260" role="img" aria-label="A coloured apple illuminated by a lamp"></canvas>
+<div class="middle controls"><label>lamp: <select id="lamp" onchange="drawApple()"><option value="255,255,255">white</option><option value="255,0,0">red</option><option value="0,255,0">green</option><option value="0,0,255">blue</option><option value="255,255,0">yellow</option><option value="0,255,255">cyan</option></select></label><label>surface: <select id="surface" onchange="drawApple()"><option value="0.9,0.08,0.04">red</option><option value="0.08,0.85,0.07">green</option><option value="0.04,0.1,0.9">blue</option><option value="0.85,0.85,0.85">white</option><option value="0.9,0.85,0.04">yellow</option></select></label></div>
+<p>Try a yellow surface with a blue lamp, then a white surface with the same lamp. Real materials reflect a more complicated mix of wavelengths; here each surface has three simplified reflectance values.</p>
+<h3>one more prediction</h3>
+<p>Under a red lamp, a white sheet of paper will look mostly...</p>
+<div class="middle"><button onclick="reply('aanswer',false,'The lamp does not supply green or blue light.')">white</button><button onclick="reply('aanswer',true,'White paper reflects the red light supplied by the lamp.')">red</button><button onclick="reply('aanswer',false,'White paper reflects the incoming red light rather than absorbing all of it.')">black</button><p id="aanswer" class="answer" aria-live="polite"></p></div>
+<hr>
+<h2>6. making shadows</h2>
+<p>A shadow forms where an object blocks light. Move the object closer to the lamp and the shadow on the wall grows. Why?</p>
+<p>The light travels outwards in straight lines. The closer the object is to a point source, the wider the spread of blocked rays by the time they reach the wall.</p>
+<canvas id="shadow" width="600" height="300" role="img" aria-label="A point light source, movable opaque object, and its shadow on a wall"></canvas>
+<div class="middle controls"><label>distance from lamp: <input id="distance" type="range" min="1" max="7" step="0.1" value="4" oninput="drawShadow()"> <span id="dv">4</span> m</label><label>object height: <input id="height" type="range" min="0.3" max="1" step="0.1" value="0.6" oninput="drawShadow()"> <span id="hv">0.6</span> m</label><p>shadow height: <b id="sv"></b></p></div>
+<p>The wall is 8 m from the lamp. For a point source, similar triangles tell us that shadow height = object height × 8 / distance from lamp.</p>
+<p>Can you make a shadow exactly 2 m tall with an object 0.5 m tall? Adjust the sliders and check.</p>
+<div class="middle"><button onclick="checkShadow()">check</button><p class="answer" id="sanswer" aria-live="polite"></p></div>
+<p class="small">this model uses a point lamp and an opaque object, so the shadow has sharp edges. very large shadows extend outside the drawing. a larger lamp would create partly lit edges.</p>
+<hr>
+<h2>where this leaves us</h2>
+<p>Light can bounce, bend, spread into colours, and be absorbed. A screen, a rainbow and a shadow all look very different, but the same few ideas help explain them.</p>
+<p>Next time you see a reflection or a weird colour under a street lamp, try figuring out which of these experiments it reminds you of.</p>
+<script>
+const $ = id => document.getElementById(id);
+const rad = Math.PI / 180;
+function ctx(id,bg) {
+    let c=$(id).getContext('2d'); c.globalCompositeOperation='source-over'; c.fillStyle=bg; c.fillRect(0,0,c.canvas.width,c.canvas.height); return c;
+}
+function line(c,x,y,x2,y2,colour,w=2,dash=[]) {
+    c.beginPath(); c.setLineDash(dash); c.strokeStyle=colour; c.lineWidth=w; c.moveTo(x,y); c.lineTo(x2,y2); c.stroke(); c.setLineDash([]);
+}
+function text(c,s,x,y,colour='#444') { c.font='16px Georgia'; c.fillStyle=colour; c.fillText(s,x,y); }
+function arrow(c,x,y,x2,y2,colour) {
+    line(c,x,y,x2,y2,colour,3); let a=Math.atan2(y2-y,x2-x); let mx=x+(x2-x)*.65,my=y+(y2-y)*.65;
+    line(c,mx,my,mx-11*Math.cos(a-.45),my-11*Math.sin(a-.45),colour,3); line(c,mx,my,mx-11*Math.cos(a+.45),my-11*Math.sin(a+.45),colour,3);
+}
+function arc(c,x,y,r,a,b,colour) { c.beginPath();c.strokeStyle=colour;c.lineWidth=1.5;c.arc(x,y,r,a,b);c.stroke(); }
+function reply(id,yes,message) { $(id).textContent=message; $(id).style.color=yes?'#347023':'#925521'; }
+function drawMirror() {
+    let c=ctx('mirror','#fffdf6'),a=Number($('ma').value),r=a*rad,L=134,x=300,y=180;
+    $('mv').textContent=a; $('mr').textContent=a+'°';
+    c.fillStyle='#dce0df';c.fillRect(55,y,490,13);
+    for(let i=55;i<540;i+=14) line(c,i,y+13,i+10,y+24,'#b6b9b6',1);
+    line(c,x,25,x,250,'#888',1,[5,5]);text(c,'normal',x+9,38);text(c,'mirror',490,220);
+    arrow(c,x-L*Math.sin(r),y-L*Math.cos(r),x,y,'#a86a15');arrow(c,x,y,x+L*Math.sin(r),y-L*Math.cos(r),'#a86a15');
+    arc(c,x,y,47,-Math.PI/2-r,-Math.PI/2,'#666');arc(c,x,y,58,-Math.PI/2,-Math.PI/2+r,'#666');
+    text(c,a+'°',x-76,y-50);text(c,a+'°',x+42,y-50);
+}
+function drawWater() {
+    let c=ctx('water','#fffdf6'),a=Number($('wa').value),n1=Number($('from').value),n2=Number($('to').value),r=a*rad,x=300,y=150,L=128;
+    let name=n=>n===1?'air':n===1.33?'water':'glass';
+    let shade=n=>n===1?'#fffdf6':n===1.33?'#d9edf4':'#d9e5df';
+    c.fillStyle=shade(n1);c.fillRect(0,0,600,y);c.fillStyle=shade(n2);c.fillRect(0,y,600,150);
+    line(c,0,y,600,y,'#777',1);line(c,x,12,x,288,'#777',1,[5,5]);text(c,name(n1),14,26);text(c,name(n2),14,178);$('wv').textContent=a;
+    arrow(c,x-L*Math.sin(r),y-L*Math.cos(r),x,y,'#b36a12');arc(c,x,y,42,-Math.PI/2-r,-Math.PI/2,'#666');
+    let s=n1/n2*Math.sin(r);
+    if(s>1){arrow(c,x,y,x+L*Math.sin(r),y-L*Math.cos(r),'#b36a12');$('wr').textContent='total internal reflection — no transmitted ray';}
+    else {let t=Math.asin(s);arrow(c,x,y,x+L*Math.sin(t),y+L*Math.cos(t),'#b36a12');arc(c,x,y,42,Math.PI/2-t,Math.PI/2,'#666');$('wr').textContent='angle of refraction: '+(t/rad).toFixed(1)+'°';}
+}
+function cross(a,b){return a.x*b.y-a.y*b.x;}
+function sub(a,b){return {x:a.x-b.x,y:a.y-b.y};}
+function dot(a,b){return a.x*b.x+a.y*b.y;}
+function unit(a){let l=Math.hypot(a.x,a.y);return {x:a.x/l,y:a.y/l};}
+function hit(p,d,vertices){let best=null;for(let i=0;i<3;i++){let a=vertices[i],b=vertices[(i+1)%3],e=sub(b,a),v=sub(a,p),den=cross(d,e);if(Math.abs(den)<1e-9)continue;let t=cross(v,e)/den,u=cross(v,d)/den;if(t>0.001&&u>=0&&u<=1&&(!best||t<best.t)){let n=unit({x:e.y,y:-e.x});if(dot(n,d)>0)n={x:-n.x,y:-n.y};best={t,p:{x:p.x+t*d.x,y:p.y+t*d.y},n};}}return best;}
+function bend(d,n,n1,n2){let q=n1/n2,k=dot(d,n),s=1-q*q*(1-k*k);if(s<0)return null;return unit({x:q*d.x-(q*k+Math.sqrt(s))*n.x,y:q*d.y-(q*k+Math.sqrt(s))*n.y});}
+function drawPrism(){
+    let c=ctx('prism','#222728'),a=Number($('pa').value)*rad,cx=300,cy=150; $('pv').textContent=$('pa').value;
+    let vertices=[{x:300,y:42},{x:205,y:207},{x:395,y:207}].map(p=>({x:cx+(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a),y:cy+(p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a)}));
+    c.beginPath();c.moveTo(vertices[0].x,vertices[0].y);for(let i=1;i<3;i++)c.lineTo(vertices[i].x,vertices[i].y);c.closePath();c.fillStyle='#465252';c.fill();c.strokeStyle='#bcc7c3';c.lineWidth=1.5;c.stroke();
+    let p={x:25,y:127},d={x:1,y:0},first=hit(p,d,vertices);if(!first)return;
+    line(c,p.x,p.y,first.p.x,first.p.y,'#fff',3);text(c,'white light',25,112,'#ddd');
+    let colours=['#ff5350','#ff9b42','#ffdb57','#65d96b','#60b8ff','#7978ff','#c18bff'];
+    for(let i=0;i<colours.length;i++){
+        let index=1.46+i*.008,dir=bend(d,first.n,1,index),pos=first.p;if(!dir)continue;
+        for(let b=0;b<5;b++){
+            let h=hit(pos,dir,vertices);if(!h)break;
+            line(c,pos.x,pos.y,h.p.x,h.p.y,colours[i],1.6);
+            let out=bend(dir,h.n,index,1);
+            if(out){line(c,h.p.x,h.p.y,h.p.x+out.x*700,h.p.y+out.y*700,colours[i],2);break;}
+            let k=dot(dir,h.n);dir=unit({x:dir.x-2*k*h.n.x,y:dir.y-2*k*h.n.y});pos=h.p;
+        }
+    }
+}
+function drawMix(){
+    let c=ctx('mix','#000'),r=+$('red').value,g=+$('green').value,b=+$('blue').value;
+    $('rv').textContent=r;$('gv').textContent=g;$('bv').textContent=b;
+    c.globalCompositeOperation='lighter';let circles=[[248,120,r,0,0],[352,120,0,g,0],[300,210,0,0,b]];
+    for(let a of circles){c.beginPath();c.fillStyle='rgb('+a.slice(2).join(',')+')';c.arc(a[0],a[1],108,0,2*Math.PI);c.fill();}
+    c.globalCompositeOperation='source-over';$('rgbcode').textContent='rgb('+r+', '+g+', '+b+')';$('mixanswer').textContent='';
+}
+function setMix(r,g,b){$('red').value=r;$('green').value=g;$('blue').value=b;drawMix();}
+let samples=[['yellow',255,255,0],['cyan',0,255,255],['orange',255,128,0],['lavender',170,130,255],['grey',128,128,128]];let sample=0;
+function checkMix(){let s=samples[sample],d=Math.abs(+$('red').value-s[1])+Math.abs(+$('green').value-s[2])+Math.abs(+$('blue').value-s[3]);reply('mixanswer',d<=30,d<=30?'pretty close! total difference: '+d:'not quite. total difference: '+d+' (zero is an exact match).');}
+function nextMix(){sample=(sample+1)%samples.length;let s=samples[sample];$('sample').style.background='rgb('+s.slice(1).join(',')+')';$('sample').setAttribute('aria-label',s[0]+' target colour');$('sampleName').textContent=s[0];$('mixanswer').textContent='';}
+function drawApple(){
+    let c=ctx('apple','#252725'),lamp=$('lamp').value.split(',').map(Number),surface=$('surface').value.split(',').map(Number),out=lamp.map((v,i)=>Math.round(v*surface[i]));let colour=a=>'rgb('+a.join(',')+')';
+    c.fillStyle='#3d403d';c.fillRect(0,218,600,42);c.fillStyle='#777';c.fillRect(45,68,65,72);c.fillStyle=colour(lamp);c.fillRect(95,78,17,52);
+    c.save();c.globalAlpha=.19;c.fillStyle=colour(lamp);c.beginPath();c.moveTo(112,78);c.lineTo(430,25);c.lineTo(430,220);c.lineTo(112,130);c.fill();c.restore();
+    c.fillStyle='#181918';c.beginPath();c.ellipse(390,218,72,12,0,0,Math.PI*2);c.fill();
+    c.fillStyle=colour(out);c.beginPath();c.moveTo(390,103);c.bezierCurveTo(348,72,318,105,328,153);c.bezierCurveTo(333,186,350,218,381,208);c.bezierCurveTo(389,205,395,205,404,209);c.bezierCurveTo(439,218,462,168,451,128);c.bezierCurveTo(442,94,414,89,390,103);c.fill();
+    line(c,390,103,397,76,'#69634e',5);text(c,'lamp',52,163,'#ccc');text(c,'reflected light',335,245,'#ccc');
+}
+function drawShadow(){
+    let c=ctx('shadow','#fffdf6'),d=+$('distance').value,h=+$('height').value;let x=50,y=150,scale=60,wall=x+8*scale,obj=x+d*scale,half=h*scale/2,spread=half*8/d;
+    $('dv').textContent=d;$('hv').textContent=h;$('sv').textContent=(h*8/d).toFixed(2)+' m';
+    c.save();c.beginPath();c.rect(0,0,600,300);c.clip();c.fillStyle='#e7e4db';c.beginPath();c.moveTo(obj,y-half);c.lineTo(wall,y-spread);c.lineTo(wall,y+spread);c.lineTo(obj,y+half);c.closePath();c.fill();
+    line(c,x,y,wall,y-spread,'#c3a347',1.6);line(c,x,y,wall,y+spread,'#c3a347',1.6);line(c,wall,15,wall,285,'#bbb',8);line(c,wall,y-spread,wall,y+spread,'#555',8);line(c,obj,y-half,obj,y+half,'#444',9);c.restore();
+    c.fillStyle='#d6a52a';c.beginPath();c.arc(x,y,7,0,2*Math.PI);c.fill();text(c,'lamp',24,176);text(c,'wall',wall-17,294);text(c,'object',Math.max(80,obj-20),Math.max(19,y-half-12));
+}
+function checkShadow(){let d=+$('distance').value,h=+$('height').value;let yes=Math.abs(h-.5)<.01&&Math.abs(h*8/d-2)<.01;reply('sanswer',yes,yes?'yes! 0.5 × 8 / 2 = 2 m.':'set the height to 0.5 m, then find the right distance.');}
+drawMirror();drawWater();drawPrism();drawMix();drawApple();drawShadow();
+</script>
+</body>
+</html>
